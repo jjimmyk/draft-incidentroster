@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Incident Roster Org Chart</title>
+  <title>Scheduled Incident Roster for Period 3</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -73,14 +73,16 @@
       margin: 0 auto;
     }
 
-    #imt-member-card {
+    .commander-row-left {
       position: absolute;
       left: 0;
+      display: flex;
+      gap: 12px;
     }
 
     .card {
       background: #fff;
-      border: 2px solid #e5e7eb;
+      border: 2px dashed #e5e7eb;
       border-radius: 12px;
       padding: 10px 12px;
       text-align: center;
@@ -344,7 +346,7 @@
       border-radius: 14px;
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
       width: 90%;
-      max-width: 1020px;
+      max-width: 1346px;
       max-height: 80vh;
       overflow-y: auto;
       padding: 24px;
@@ -444,7 +446,7 @@
 
     .modal-assignee-statuses {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       margin-left: auto;
       flex-shrink: 0;
     }
@@ -452,8 +454,9 @@
     .modal-status {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 2px;
+      align-items: flex-start;
+      gap: 3px;
+      width: 120px;
     }
 
     .modal-status-label {
@@ -465,17 +468,38 @@
       white-space: nowrap;
     }
 
-    .modal-status-badge {
-      font-size: 0.65rem;
+    .modal-status-select {
+      width: 100%;
+      font-size: 0.68rem;
       font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 10px;
-      white-space: nowrap;
+      padding: 2px 6px;
+      border-radius: 8px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b7280' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 6px center;
+      padding-right: 22px;
+      transition: box-shadow 0.15s;
     }
 
-    .modal-status-badge.active   { background: #dcfce7; color: #166534; }
-    .modal-status-badge.inactive { background: #fee2e2; color: #991b1b; }
-    .modal-status-badge.pending  { background: #fef9c3; color: #854d0e; }
+    .modal-status-select:focus {
+      box-shadow: 0 0 0 2px rgba(99,102,241,0.2);
+    }
+
+    .modal-status-select.active   { background-color: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .modal-status-select.inactive { background-color: #fee2e2; color: #991b1b; border-color: #fecaca; }
+    .modal-status-select.pending  { background-color: #fef9c3; color: #854d0e; border-color: #fef08a; }
+
+    .modal-status-ts {
+      font-size: 0.6rem;
+      color: #9ca3af;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
 
     .modal-field-label {
       display: block;
@@ -538,6 +562,53 @@
     .modal-add-btn:hover {
       background: #2d2d4e;
     }
+
+    .modal-delete-btn {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #dc2626;
+      background: #fff;
+      border: 1.5px solid #fca5a5;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+      margin-top: 8px;
+    }
+
+    .modal-delete-btn:hover {
+      background: #fef2f2;
+      border-color: #dc2626;
+    }
+
+    .new-pos-perms-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .new-pos-perms-chevron {
+      background: none;
+      border: none;
+      padding: 4px;
+      cursor: pointer;
+      color: #9ca3af;
+      line-height: 1;
+      transition: color 0.15s;
+    }
+
+    .new-pos-perms-chevron:hover { color: #4f46e5; }
+
+    .new-pos-perms-chevron svg {
+      display: block;
+      transition: transform 0.2s;
+    }
+
+    .new-pos-perms-chevron.open svg { transform: rotate(90deg); }
 
     /* ── Assign User button & picker ──────────────── */
     .assignees-header {
@@ -827,6 +898,200 @@
 
     .assign-cancel-btn:hover { background: #f3f4f6; }
 
+    .assign-col-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #4f46e5;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    .assign-col-btn:hover { background: #e0e7ff; }
+
+    .leader-remove-btn {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      line-height: 1;
+      transition: color 0.15s, background 0.15s;
+      flex-shrink: 0;
+      margin-left: 6px;
+    }
+
+    .leader-remove-btn:hover {
+      color: #dc2626;
+      background: #fef2f2;
+    }
+
+    .assign-period-indicator {
+      font-size: 0.72rem;
+      color: #6b7280;
+      font-weight: 500;
+    }
+
+    .assign-period-indicator strong {
+      color: #374151;
+      font-weight: 700;
+    }
+
+    /* ── Work Assignments ────────────────────────────── */
+    .wa-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .wa-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .wa-col-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 2px;
+    }
+
+    .wa-col-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #374151;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .wa-period-tag {
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .wa-period-current {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .wa-period-next {
+      background: #dbeafe;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+
+    .work-assignment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .work-assignment-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      color: #374151;
+      background: #f9fafb;
+      border: 1px solid #f3f4f6;
+      line-height: 1.4;
+    }
+
+    .work-assignment-bullet {
+      color: #6366f1;
+      font-weight: 700;
+      flex-shrink: 0;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .work-assign-add-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .work-assign-add-input {
+      flex: 1;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background: #fff;
+      color: #111827;
+      outline: none;
+      transition: border-color 0.2s;
+      min-width: 0;
+    }
+
+    .work-assign-add-input:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 2px rgba(99,102,241,0.15);
+    }
+
+    .work-assign-add-btn {
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #4f46e5;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+
+    .work-assign-add-btn:hover { background: #e0e7ff; }
+
+    /* ── Draft (next-OP) card ────────────────────────── */
+    .card.card-draft {
+      border-style: dashed !important;
+      position: relative;
+    }
+
+
+    .card-draft-badge {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #fff;
+      font-size: 0.55rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Badge colors follow section color */
+    #st-alpha-card .card-draft-badge       { background: #ef4444; box-shadow: 0 1px 4px rgba(239,68,68,0.35); }
+    #service-branch-card .card-draft-badge { background: #f97316; box-shadow: 0 1px 4px rgba(249,115,22,0.35); }
+
     /* ── Permissions ─────────────────────────────────── */
     .perm-group {
       margin-bottom: 14px;
@@ -862,12 +1127,63 @@
 
     .perm-toggle-item:hover { background: #f9fafb; }
 
+    .perm-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
     .perm-name {
       font-size: 0.8rem;
       color: #374151;
       font-weight: 500;
       user-select: none;
     }
+
+    .perm-info-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      color: #6b7280;
+      font-size: 0.6rem;
+      font-weight: 700;
+      font-style: normal;
+      cursor: default;
+      flex-shrink: 0;
+      position: relative;
+      user-select: none;
+    }
+
+    .perm-info-icon:hover { background: #d1d5db; color: #374151; }
+
+    .perm-info-icon::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #1a1a2e;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 400;
+      line-height: 1.4;
+      padding: 7px 10px;
+      border-radius: 7px;
+      width: 240px;
+      white-space: normal;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+      z-index: 9999;
+    }
+
+    .perm-info-icon:hover::after { opacity: 1; }
 
     .perm-toggle {
       position: relative;
@@ -916,7 +1232,7 @@
     <button class="action-btn" id="add-position-btn">+ Add Position</button>
   </div>
 
-  <h1>Incident Roster</h1>
+  <h1>Scheduled Incident Roster for Period 3</h1>
   <p class="subtitle">Organizational Chart — Incident Command Structure</p>
 
 
@@ -926,9 +1242,19 @@
 
     <!-- Incident Commander -->
     <div class="commander-row">
-      <div class="card" id="imt-member-card">
-        <div class="card-name">Member of IMT</div>
-        <div class="card-title">3 Assigned</div>
+      <div class="commander-row-left">
+        <div class="card" id="imt-member-card">
+          <div class="card-name">Member of IMT</div>
+          <div class="card-title">3 Assigned</div>
+        </div>
+        <div class="card" id="district-command-card">
+          <div class="card-name">District Command</div>
+          <div class="card-title">0 Assigned</div>
+        </div>
+        <div class="card" id="area-command-card">
+          <div class="card-name">Area Command</div>
+          <div class="card-title">0 Assigned</div>
+        </div>
       </div>
       <div class="card commander" id="commander-card">
         <div class="card-name">Incident Commander</div>
@@ -1037,7 +1363,7 @@
                   <div class="spine-group">
                     <div class="spine-spacer"></div>
                     <div class="spine-children">
-                      <div class="card" id="st-alpha-card">
+                      <div class="card card-draft" id="st-alpha-card">
                         <div class="card-name">Strike Team Alpha</div>
                         <div class="card-title">Work Team</div>
                         <div class="card-leader">Leader: Luis Morales</div>
@@ -1123,7 +1449,7 @@
         <div class="spine-spacer"></div>
         <div class="spine-children">
           <div class="spine-node">
-            <div class="card" id="service-branch-card">
+            <div class="card card-draft" id="service-branch-card">
               <div class="card-name">Service Branch</div>
               <div class="card-title">Work Team</div>
               <div class="card-leader">Leader: Rachel Simmons</div>
@@ -1257,6 +1583,44 @@
         <label class="modal-field-label" for="new-position-leader">Work Team Leader</label>
         <input type="text" class="modal-input" id="new-position-leader" placeholder="e.g. Sarah Chen" />
       </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Work Assignments</div>
+        <div class="wa-columns">
+          <div class="wa-col">
+            <div class="wa-col-header">
+              <span class="wa-period-tag wa-period-current" id="new-pos-wa-current-tag"></span>
+              <span class="wa-col-title">Ongoing Work Assignments</span>
+            </div>
+            <div id="new-pos-wa-current-list"><div class="modal-placeholder">No ongoing assignments added yet.</div></div>
+            <div class="work-assign-add-row">
+              <input type="text" class="work-assign-add-input" id="new-pos-wa-current-input" placeholder="Add ongoing assignment…" />
+              <button type="button" class="work-assign-add-btn" id="new-pos-wa-current-add">+ Add</button>
+            </div>
+          </div>
+          <div class="wa-col">
+            <div class="wa-col-header">
+              <span class="wa-period-tag wa-period-next" id="new-pos-wa-next-tag"></span>
+              <span class="wa-col-title">Scheduled Work Assignments</span>
+            </div>
+            <div id="new-pos-wa-next-list"><div class="modal-placeholder">No scheduled assignments added yet.</div></div>
+            <div class="work-assign-add-row">
+              <input type="text" class="work-assign-add-input" id="new-pos-wa-next-input" placeholder="Add scheduled assignment…" />
+              <button type="button" class="work-assign-add-btn" id="new-pos-wa-next-add">+ Add</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="new-pos-perms-header" id="new-pos-perms-toggle">
+          <span class="modal-field-label" style="margin:0;">Permissions</span>
+          <button class="new-pos-perms-chevron" type="button" aria-label="Toggle permissions">
+            <svg width="13" height="13" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4.5 2L9.5 7L4.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+        <div id="new-pos-perms-body" style="display:none; margin-top:10px;"></div>
+      </div>
       <button class="modal-add-btn" id="add-position-submit">Add Position</button>
     </div>
   </div>
@@ -1268,10 +1632,28 @@
         <button class="modal-close" id="modal-close">&times;</button>
       </div>
       <div class="modal-section">
-        <div class="assignees-header">
-          <div class="modal-section-title">Assignees</div>
-          <button class="assign-user-btn" id="assign-user-btn">+ Assign User</button>
+        <div class="modal-section-title">Leader</div>
+        <div class="assign-user-picker" id="leader-user-picker">
+          <div class="assign-picker-header">
+            <span class="assign-selection-count" id="leader-selection-count">0 selected</span>
+            <input type="text" class="assign-search-input" id="leader-search-input" placeholder="Search by name, email, or AOR…" />
+          </div>
+          <div class="assign-list-header">
+            <span>Name</span>
+            <span>Home AOR</span>
+            <span>Assigned to Incident</span>
+          </div>
+          <div class="assign-user-list" id="leader-user-list"></div>
+          <div class="assign-picker-actions">
+            <button class="assign-confirm-btn" id="leader-confirm-btn">Assign as Leader</button>
+            <button class="assign-cancel-btn" id="leader-cancel-btn">Cancel</button>
+            <span class="assign-period-indicator" id="leader-period-indicator"></span>
+          </div>
         </div>
+        <div class="wa-columns" id="modal-leader"></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Assignees</div>
         <div class="assign-user-picker" id="assign-user-picker">
           <div class="assign-picker-header">
             <span class="assign-selection-count" id="assign-selection-count">0 selected</span>
@@ -1284,16 +1666,22 @@
           </div>
           <div class="assign-user-list" id="assign-user-list"></div>
           <div class="assign-picker-actions">
-            <button class="assign-confirm-btn" id="assign-confirm-btn">Add Selected</button>
+            <button class="assign-confirm-btn" id="assign-confirm-btn">Send Activation Request</button>
             <button class="assign-cancel-btn" id="assign-cancel-btn">Cancel</button>
+            <span class="assign-period-indicator" id="assign-period-indicator"></span>
           </div>
         </div>
-        <div id="modal-assignees"></div>
+        <div class="wa-columns" id="modal-assignees"></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Work Assignments</div>
+        <div class="wa-columns" id="modal-work-assignments"></div>
       </div>
       <div class="modal-section">
         <div class="modal-section-title">Permissions</div>
         <div id="modal-permissions"></div>
       </div>
+      <button class="modal-delete-btn" id="modal-delete-btn">Delete Position</button>
     </div>
   </div>
 
@@ -1543,98 +1931,454 @@
       { name: 'Fatima Al-Hassan', email: 'f.alhassan@incident.gov',   phone: '(503) 555-0492', aor: 'Northern District',  incident: 'Unassigned'                },
     ];
 
-    let currentPositionName = '';
+    let currentPositionName  = '';
+    const CURRENT_OP_PERIOD  = 'OP 3';
+    const NEXT_OP_PERIOD     = 'OP 4';
 
     const assigneeData = {
-      'Incident Commander':           [{n:'John Mitchell',   e:'j.mitchell@incident.gov',  act:'Active',   chk:'Checked In',  sgn:'Signed In'}],
-      'Member of IMT':                [{n:'Laura Jensen',    e:'l.jensen@incident.gov',    act:'Active',   chk:'Checked In',  sgn:'Signed In'},{n:'Carlos Ruiz',e:'c.ruiz@incident.gov',act:'Active',chk:'Checked In',sgn:'Pending'},{n:'Amy Nakamura',e:'a.nakamura@incident.gov',act:'Inactive',chk:'Not Checked In',sgn:'Not Signed In'}],
-      'Operations Section':           [{n:'Marcus Rivera',   e:'m.rivera@incident.gov',    act:'Active',   chk:'Checked In',  sgn:'Signed In'}],
-      'Planning Section':             [{n:'Sarah Chen',      e:'s.chen@incident.gov',      act:'Active',   chk:'Checked In',  sgn:'Signed In'}],
-      'Logistics Section':            [{n:'James Okafor',    e:'j.okafor@incident.gov',    act:'Active',   chk:'Checked In',  sgn:'Pending'}],
-      'Finance/Admin Section':        [{n:'Diana Patel',     e:'d.patel@incident.gov',     act:'Active',   chk:'Checked In',  sgn:'Signed In'}],
-      'Command Staff':                [{n:'Robert Kim',      e:'r.kim@incident.gov',       act:'Active',   chk:'Checked In',  sgn:'Signed In'}],
-      'Staging Area Alpha Manager':   [{n:'Frank Delgado',   e:'f.delgado@incident.gov',   act:'Active',   chk:'Checked In',  sgn:'Signed In'}],
-      'Branch Alpha':                 [{n:'Angela Torres',   e:'a.torres@incident.gov',    act:'Active',   chk:'Checked In',  sgn:'Signed In'}],
-      'Division Alpha':               [{n:'Kevin Nguyen',    e:'k.nguyen@incident.gov',    act:'Active',   chk:'Not Checked In', sgn:'Pending'}],
-      'Strike Team Alpha':            [{n:'Luis Morales',    e:'l.morales@incident.gov',   act:'Active',   chk:'Checked In',  sgn:'Signed In'}],
-      'Task Force Alpha':             [{n:'Priya Sharma',    e:'p.sharma@incident.gov',    act:'Active',   chk:'Checked In',  sgn:'Pending'}],
-      'Group Alpha':                  [{n:'Tom Bradley',     e:'t.bradley@incident.gov',   act:'Active',   chk:'Checked In',  sgn:'Signed In'}],
-      'Strike Team Bravo':            [{n:'Megan Foster',    e:'m.foster@incident.gov',    act:'Inactive', chk:'Not Checked In', sgn:'Not Signed In'}],
-      'Strike Force Bravo':           [{n:'Daniel Hayes',    e:'d.hayes@incident.gov',     act:'Active',   chk:'Checked In',  sgn:'Signed In'}],
-      'Air Operations Branch Alpha':  [],
-      'Resource Unit Leader':         [{n:'Helen Park',      e:'h.park@incident.gov',      act:'Active',   chk:'Checked In',  sgn:'Signed In'},{n:'Omar Fayed',e:'o.fayed@incident.gov',act:'Active',chk:'Checked In',sgn:'Pending'}],
-      'Situation Unit Leader':        [{n:'Brenda Walsh',    e:'b.walsh@incident.gov',     act:'Active',   chk:'Checked In',  sgn:'Signed In'}],
-      'Documentation Unit Leader':    [{n:'Tim Gerber',      e:'t.gerber@incident.gov',    act:'Active',   chk:'Not Checked In', sgn:'Not Signed In'}],
-      'Demobilization Unit Leader':   [],
-      'Environmental Unit Leader':    [],
-      'Technical Specialist':         [{n:'Nadia Volkov',    e:'n.volkov@incident.gov',    act:'Active',   chk:'Checked In',  sgn:'Signed In'}],
-      'Service Branch':               [{n:'Rachel Simmons',  e:'r.simmons@incident.gov',   act:'Active',   chk:'Checked In',  sgn:'Signed In'}],
-      'Support Branch':               [{n:'Chris Lawson',    e:'c.lawson@incident.gov',    act:'Active',   chk:'Checked In',  sgn:'Pending'}],
-      'Communications Unit Leader':   [{n:'Derek Wu',        e:'d.wu@incident.gov',        act:'Active',   chk:'Checked In',  sgn:'Signed In'}],
-      'Medical Unit Leader':          [{n:'Sandra Ellis',    e:'s.ellis@incident.gov',     act:'Active',   chk:'Checked In',  sgn:'Signed In'},{n:'Paul Regan',e:'p.regan@incident.gov',act:'Inactive',chk:'Not Checked In',sgn:'Not Signed In'}],
-      'Food Unit Leader':             [],
-      'Supply Unit Leader':           [{n:'Victor Gomez',    e:'v.gomez@incident.gov',     act:'Active',   chk:'Checked In',  sgn:'Signed In'}],
-      'Ground Support Unit Leader':   [],
-      'Facilities Unit Leader':       [{n:'Janet Monroe',    e:'j.monroe@incident.gov',    act:'Active',   chk:'Checked In',  sgn:'Pending'}],
-      'Vessel Support Unit Leader':   [],
-      'Time Unit Leader':             [{n:'Greg Holt',       e:'g.holt@incident.gov',      act:'Active',   chk:'Checked In',  sgn:'Signed In'}],
-      'Procurement Unit Leader':      [],
-      'Claims Unit Leader':           [{n:'Michelle Tran',   e:'m.tran@incident.gov',      act:'Active',   chk:'Checked In',  sgn:'Signed In'}],
-      'Cost Unit Leader':             [],
-      'Public Information Officer':   [{n:'Alicia Grant',    e:'a.grant@incident.gov',     act:'Active',   chk:'Checked In',  sgn:'Signed In'}],
-      'Legal Officer':                [{n:'Raymond Beck',    e:'r.beck@incident.gov',      act:'Active',   chk:'Checked In',  sgn:'Pending'}],
-      'Liaison Officer':              [],
-      'Safety Officer':               [{n:'Karen Yates',     e:'k.yates@incident.gov',     act:'Active',   chk:'Checked In',  sgn:'Signed In'}],
-      'ICS Advisor':                  [],
+      'District Command':             { current: [], next: [] },
+      'Area Command':                 { current: [], next: [] },
+      'Incident Commander':           { current: [{n:'John Mitchell',   e:'j.mitchell@incident.gov',  act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T06:14:00', chk_ts:'2026-02-28T06:17:00', sgn_ts:'2026-02-28T06:20:00'}],
+                                        next:    [{n:'Laura Jensen',    e:'l.jensen@incident.gov',    act:'Pending',     chk:'Demobilized', sgn:'Signed-Out', act_ts:'2026-03-01T00:00:00', chk_ts:'2026-03-01T00:00:00', sgn_ts:'2026-03-01T00:00:00'}] },
+      'Member of IMT':                { current: [{n:'Laura Jensen',    e:'l.jensen@incident.gov',    act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T06:22:00', chk_ts:'2026-02-28T06:25:00', sgn_ts:'2026-02-28T06:27:00'},{n:'Carlos Ruiz',e:'c.ruiz@incident.gov',act:'Activated',chk:'Checked-In',sgn:'Signed-Out',act_ts:'2026-02-28T06:31:00',chk_ts:'2026-02-28T06:33:00',sgn_ts:'2026-02-28T14:02:00'},{n:'Amy Nakamura',e:'a.nakamura@incident.gov',act:'Deactivated',chk:'Demobilized',sgn:'Signed-Out',act_ts:'2026-02-27T17:45:00',chk_ts:'2026-02-27T17:48:00',sgn_ts:'2026-02-27T17:50:00'}],
+                                        next:    [] },
+      'Operations Section':           { current: [{n:'Marcus Rivera',   e:'m.rivera@incident.gov',    act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T06:18:00', chk_ts:'2026-02-28T06:21:00', sgn_ts:'2026-02-28T06:24:00'}],
+                                        next:    [{n:'Helen Park',      e:'h.park@incident.gov',      act:'Pending',     chk:'Demobilized', sgn:'Signed-Out', act_ts:'2026-03-01T00:00:00', chk_ts:'2026-03-01T00:00:00', sgn_ts:'2026-03-01T00:00:00'}] },
+      'Planning Section':             { current: [{n:'Sarah Chen',      e:'s.chen@incident.gov',      act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T06:19:00', chk_ts:'2026-02-28T06:22:00', sgn_ts:'2026-02-28T06:26:00'}],
+                                        next:    [{n:'Omar Fayed',      e:'o.fayed@incident.gov',     act:'Pending',     chk:'Demobilized', sgn:'Signed-Out', act_ts:'2026-03-01T00:00:00', chk_ts:'2026-03-01T00:00:00', sgn_ts:'2026-03-01T00:00:00'}] },
+      'Logistics Section':            { current: [{n:'James Okafor',    e:'j.okafor@incident.gov',    act:'Activated',   chk:'Checked-In',  sgn:'Signed-Out', act_ts:'2026-02-28T06:23:00', chk_ts:'2026-02-28T06:28:00', sgn_ts:'2026-02-28T13:47:00'}],
+                                        next:    [{n:'Victor Gomez',    e:'v.gomez@incident.gov',     act:'Pending',     chk:'Demobilized', sgn:'Signed-Out', act_ts:'2026-03-01T00:00:00', chk_ts:'2026-03-01T00:00:00', sgn_ts:'2026-03-01T00:00:00'}] },
+      'Finance/Admin Section':        { current: [{n:'Diana Patel',     e:'d.patel@incident.gov',     act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T06:25:00', chk_ts:'2026-02-28T06:29:00', sgn_ts:'2026-02-28T06:32:00'}],
+                                        next:    [] },
+      'Command Staff':                { current: [{n:'Robert Kim',      e:'r.kim@incident.gov',       act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T06:16:00', chk_ts:'2026-02-28T06:19:00', sgn_ts:'2026-02-28T06:23:00'}],
+                                        next:    [] },
+      'Staging Area Alpha Manager':   { current: [{n:'Frank Delgado',   e:'f.delgado@incident.gov',   act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T06:41:00', chk_ts:'2026-02-28T06:44:00', sgn_ts:'2026-02-28T06:47:00'}],
+                                        next:    [] },
+      'Branch Alpha':                 { current: [{n:'Angela Torres',   e:'a.torres@incident.gov',    act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T06:38:00', chk_ts:'2026-02-28T06:42:00', sgn_ts:'2026-02-28T06:45:00'}],
+                                        next:    [] },
+      'Division Alpha':               { current: [{n:'Kevin Nguyen',    e:'k.nguyen@incident.gov',    act:'Activated',   chk:'Demobilized', sgn:'Signed-Out', act_ts:'2026-02-28T06:50:00', chk_ts:'2026-02-28T11:15:00', sgn_ts:'2026-02-28T11:17:00'}],
+                                        next:    [] },
+      'Strike Team Alpha':            { current: [{n:'Luis Morales',    e:'l.morales@incident.gov',   act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T06:55:00', chk_ts:'2026-02-28T06:58:00', sgn_ts:'2026-02-28T07:01:00'}],
+                                        next:    [] },
+      'Task Force Alpha':             { current: [{n:'Priya Sharma',    e:'p.sharma@incident.gov',    act:'Activated',   chk:'Checked-In',  sgn:'Signed-Out', act_ts:'2026-02-28T06:57:00', chk_ts:'2026-02-28T07:00:00', sgn_ts:'2026-02-28T12:33:00'}],
+                                        next:    [] },
+      'Group Alpha':                  { current: [{n:'Tom Bradley',     e:'t.bradley@incident.gov',   act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T06:52:00', chk_ts:'2026-02-28T06:56:00', sgn_ts:'2026-02-28T06:59:00'}],
+                                        next:    [] },
+      'Strike Team Bravo':            { current: [{n:'Megan Foster',    e:'m.foster@incident.gov',    act:'Deactivated', chk:'Demobilized', sgn:'Signed-Out', act_ts:'2026-02-27T16:20:00', chk_ts:'2026-02-27T16:23:00', sgn_ts:'2026-02-27T16:25:00'}],
+                                        next:    [] },
+      'Strike Force Bravo':           { current: [{n:'Daniel Hayes',    e:'d.hayes@incident.gov',     act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T07:04:00', chk_ts:'2026-02-28T07:07:00', sgn_ts:'2026-02-28T07:10:00'}],
+                                        next:    [] },
+      'Air Operations Branch Alpha':  { current: [], next: [] },
+      'Resource Unit Leader':         { current: [{n:'Helen Park',      e:'h.park@incident.gov',      act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T07:12:00', chk_ts:'2026-02-28T07:15:00', sgn_ts:'2026-02-28T07:18:00'},{n:'Omar Fayed',e:'o.fayed@incident.gov',act:'Activated',chk:'Checked-In',sgn:'Signed-Out',act_ts:'2026-02-28T07:20:00',chk_ts:'2026-02-28T07:23:00',sgn_ts:'2026-02-28T13:05:00'}],
+                                        next:    [] },
+      'Situation Unit Leader':        { current: [{n:'Brenda Walsh',    e:'b.walsh@incident.gov',     act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T07:08:00', chk_ts:'2026-02-28T07:11:00', sgn_ts:'2026-02-28T07:14:00'}],
+                                        next:    [] },
+      'Documentation Unit Leader':    { current: [{n:'Tim Gerber',      e:'t.gerber@incident.gov',    act:'Activated',   chk:'Demobilized', sgn:'Signed-Out', act_ts:'2026-02-28T07:16:00', chk_ts:'2026-02-28T10:44:00', sgn_ts:'2026-02-28T10:46:00'}],
+                                        next:    [] },
+      'Demobilization Unit Leader':   { current: [], next: [] },
+      'Environmental Unit Leader':    { current: [], next: [] },
+      'Technical Specialist':         { current: [{n:'Nadia Volkov',    e:'n.volkov@incident.gov',    act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T07:30:00', chk_ts:'2026-02-28T07:33:00', sgn_ts:'2026-02-28T07:36:00'}],
+                                        next:    [] },
+      'Service Branch':               { current: [{n:'Rachel Simmons',  e:'r.simmons@incident.gov',   act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T07:22:00', chk_ts:'2026-02-28T07:25:00', sgn_ts:'2026-02-28T07:28:00'}],
+                                        next:    [] },
+      'Support Branch':               { current: [{n:'Chris Lawson',    e:'c.lawson@incident.gov',    act:'Activated',   chk:'Checked-In',  sgn:'Signed-Out', act_ts:'2026-02-28T07:35:00', chk_ts:'2026-02-28T07:38:00', sgn_ts:'2026-02-28T14:11:00'}],
+                                        next:    [] },
+      'Communications Unit Leader':   { current: [{n:'Derek Wu',        e:'d.wu@incident.gov',        act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T07:40:00', chk_ts:'2026-02-28T07:43:00', sgn_ts:'2026-02-28T07:46:00'}],
+                                        next:    [] },
+      'Medical Unit Leader':          { current: [{n:'Sandra Ellis',    e:'s.ellis@incident.gov',     act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T07:48:00', chk_ts:'2026-02-28T07:51:00', sgn_ts:'2026-02-28T07:54:00'},{n:'Paul Regan',e:'p.regan@incident.gov',act:'Deactivated',chk:'Demobilized',sgn:'Signed-Out',act_ts:'2026-02-27T18:30:00',chk_ts:'2026-02-27T18:33:00',sgn_ts:'2026-02-27T18:35:00'}],
+                                        next:    [] },
+      'Food Unit Leader':             { current: [], next: [] },
+      'Supply Unit Leader':           { current: [{n:'Victor Gomez',    e:'v.gomez@incident.gov',     act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T07:56:00', chk_ts:'2026-02-28T07:59:00', sgn_ts:'2026-02-28T08:02:00'}],
+                                        next:    [] },
+      'Ground Support Unit Leader':   { current: [], next: [] },
+      'Facilities Unit Leader':       { current: [{n:'Janet Monroe',    e:'j.monroe@incident.gov',    act:'Activated',   chk:'Checked-In',  sgn:'Signed-Out', act_ts:'2026-02-28T08:04:00', chk_ts:'2026-02-28T08:07:00', sgn_ts:'2026-02-28T13:22:00'}],
+                                        next:    [] },
+      'Vessel Support Unit Leader':   { current: [], next: [] },
+      'Time Unit Leader':             { current: [{n:'Greg Holt',       e:'g.holt@incident.gov',      act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T08:10:00', chk_ts:'2026-02-28T08:13:00', sgn_ts:'2026-02-28T08:16:00'}],
+                                        next:    [] },
+      'Procurement Unit Leader':      { current: [], next: [] },
+      'Claims Unit Leader':           { current: [{n:'Michelle Tran',   e:'m.tran@incident.gov',      act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T08:18:00', chk_ts:'2026-02-28T08:21:00', sgn_ts:'2026-02-28T08:24:00'}],
+                                        next:    [] },
+      'Cost Unit Leader':             { current: [], next: [] },
+      'Public Information Officer':   { current: [{n:'Alicia Grant',    e:'a.grant@incident.gov',     act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T08:26:00', chk_ts:'2026-02-28T08:29:00', sgn_ts:'2026-02-28T08:32:00'}],
+                                        next:    [] },
+      'Legal Officer':                { current: [{n:'Raymond Beck',    e:'r.beck@incident.gov',      act:'Activated',   chk:'Checked-In',  sgn:'Signed-Out', act_ts:'2026-02-28T08:34:00', chk_ts:'2026-02-28T08:37:00', sgn_ts:'2026-02-28T14:28:00'}],
+                                        next:    [] },
+      'Liaison Officer':              { current: [], next: [] },
+      'Safety Officer':               { current: [{n:'Karen Yates',     e:'k.yates@incident.gov',     act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T08:40:00', chk_ts:'2026-02-28T08:43:00', sgn_ts:'2026-02-28T08:46:00'}],
+                                        next:    [] },
+      'ICS Advisor':                  { current: [], next: [] },
+    };
+
+    const leaderData = {
+      'District Command':             { current: null, next: null },
+      'Area Command':                 { current: null, next: null },
+      'Incident Commander':           { current: {n:'John Mitchell',   e:'j.mitchell@incident.gov',  act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T06:14:00', chk_ts:'2026-02-28T06:17:00', sgn_ts:'2026-02-28T06:20:00'}, next: null },
+      'Member of IMT':                { current: null, next: null },
+      'Operations Section':           { current: {n:'Marcus Rivera',   e:'m.rivera@incident.gov',    act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T06:18:00', chk_ts:'2026-02-28T06:21:00', sgn_ts:'2026-02-28T06:24:00'}, next: null },
+      'Planning Section':             { current: {n:'Sarah Chen',      e:'s.chen@incident.gov',      act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T06:19:00', chk_ts:'2026-02-28T06:22:00', sgn_ts:'2026-02-28T06:26:00'}, next: null },
+      'Logistics Section':            { current: {n:'James Okafor',    e:'j.okafor@incident.gov',    act:'Activated',   chk:'Checked-In',  sgn:'Signed-Out', act_ts:'2026-02-28T06:23:00', chk_ts:'2026-02-28T06:28:00', sgn_ts:'2026-02-28T13:47:00'}, next: null },
+      'Finance/Admin Section':        { current: {n:'Diana Patel',     e:'d.patel@incident.gov',     act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T06:25:00', chk_ts:'2026-02-28T06:29:00', sgn_ts:'2026-02-28T06:32:00'}, next: null },
+      'Command Staff':                { current: {n:'Robert Kim',      e:'r.kim@incident.gov',       act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T06:16:00', chk_ts:'2026-02-28T06:19:00', sgn_ts:'2026-02-28T06:23:00'}, next: null },
+      'Staging Area Alpha Manager':   { current: {n:'Frank Delgado',   e:'f.delgado@incident.gov',   act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T06:41:00', chk_ts:'2026-02-28T06:44:00', sgn_ts:'2026-02-28T06:47:00'}, next: null },
+      'Branch Alpha':                 { current: {n:'Angela Torres',   e:'a.torres@incident.gov',    act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T06:38:00', chk_ts:'2026-02-28T06:42:00', sgn_ts:'2026-02-28T06:45:00'}, next: null },
+      'Division Alpha':               { current: {n:'Kevin Nguyen',    e:'k.nguyen@incident.gov',    act:'Activated',   chk:'Demobilized', sgn:'Signed-Out', act_ts:'2026-02-28T06:50:00', chk_ts:'2026-02-28T11:15:00', sgn_ts:'2026-02-28T11:17:00'}, next: null },
+      'Strike Team Alpha':            { current: {n:'Luis Morales',    e:'l.morales@incident.gov',   act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T06:55:00', chk_ts:'2026-02-28T06:58:00', sgn_ts:'2026-02-28T07:01:00'}, next: null },
+      'Task Force Alpha':             { current: {n:'Priya Sharma',    e:'p.sharma@incident.gov',    act:'Activated',   chk:'Checked-In',  sgn:'Signed-Out', act_ts:'2026-02-28T06:57:00', chk_ts:'2026-02-28T07:00:00', sgn_ts:'2026-02-28T12:33:00'}, next: null },
+      'Group Alpha':                  { current: {n:'Tom Bradley',     e:'t.bradley@incident.gov',   act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T06:52:00', chk_ts:'2026-02-28T06:56:00', sgn_ts:'2026-02-28T06:59:00'}, next: null },
+      'Strike Team Bravo':            { current: {n:'Megan Foster',    e:'m.foster@incident.gov',    act:'Deactivated', chk:'Demobilized', sgn:'Signed-Out', act_ts:'2026-02-27T16:20:00', chk_ts:'2026-02-27T16:23:00', sgn_ts:'2026-02-27T16:25:00'}, next: null },
+      'Strike Force Bravo':           { current: {n:'Daniel Hayes',    e:'d.hayes@incident.gov',     act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T07:04:00', chk_ts:'2026-02-28T07:07:00', sgn_ts:'2026-02-28T07:10:00'}, next: null },
+      'Air Operations Branch Alpha':  { current: null, next: null },
+      'Resource Unit Leader':         { current: {n:'Helen Park',      e:'h.park@incident.gov',      act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T07:12:00', chk_ts:'2026-02-28T07:15:00', sgn_ts:'2026-02-28T07:18:00'}, next: null },
+      'Situation Unit Leader':        { current: {n:'Brenda Walsh',    e:'b.walsh@incident.gov',     act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T07:08:00', chk_ts:'2026-02-28T07:11:00', sgn_ts:'2026-02-28T07:14:00'}, next: null },
+      'Documentation Unit Leader':    { current: {n:'Tim Gerber',      e:'t.gerber@incident.gov',    act:'Activated',   chk:'Demobilized', sgn:'Signed-Out', act_ts:'2026-02-28T07:16:00', chk_ts:'2026-02-28T10:44:00', sgn_ts:'2026-02-28T10:46:00'}, next: null },
+      'Demobilization Unit Leader':   { current: null, next: null },
+      'Environmental Unit Leader':    { current: null, next: null },
+      'Technical Specialist':         { current: {n:'Nadia Volkov',    e:'n.volkov@incident.gov',    act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T07:30:00', chk_ts:'2026-02-28T07:33:00', sgn_ts:'2026-02-28T07:36:00'}, next: null },
+      'Service Branch':               { current: {n:'Rachel Simmons',  e:'r.simmons@incident.gov',   act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T07:22:00', chk_ts:'2026-02-28T07:25:00', sgn_ts:'2026-02-28T07:28:00'}, next: null },
+      'Support Branch':               { current: {n:'Chris Lawson',    e:'c.lawson@incident.gov',    act:'Activated',   chk:'Checked-In',  sgn:'Signed-Out', act_ts:'2026-02-28T07:35:00', chk_ts:'2026-02-28T07:38:00', sgn_ts:'2026-02-28T14:11:00'}, next: null },
+      'Communications Unit Leader':   { current: {n:'Derek Wu',        e:'d.wu@incident.gov',        act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T07:40:00', chk_ts:'2026-02-28T07:43:00', sgn_ts:'2026-02-28T07:46:00'}, next: null },
+      'Medical Unit Leader':          { current: {n:'Sandra Ellis',    e:'s.ellis@incident.gov',     act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T07:48:00', chk_ts:'2026-02-28T07:51:00', sgn_ts:'2026-02-28T07:54:00'}, next: null },
+      'Food Unit Leader':             { current: null, next: null },
+      'Supply Unit Leader':           { current: {n:'Victor Gomez',    e:'v.gomez@incident.gov',     act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T07:56:00', chk_ts:'2026-02-28T07:59:00', sgn_ts:'2026-02-28T08:02:00'}, next: null },
+      'Ground Support Unit Leader':   { current: null, next: null },
+      'Facilities Unit Leader':       { current: {n:'Janet Monroe',    e:'j.monroe@incident.gov',    act:'Activated',   chk:'Checked-In',  sgn:'Signed-Out', act_ts:'2026-02-28T08:04:00', chk_ts:'2026-02-28T08:07:00', sgn_ts:'2026-02-28T13:22:00'}, next: null },
+      'Vessel Support Unit Leader':   { current: null, next: null },
+      'Time Unit Leader':             { current: {n:'Greg Holt',       e:'g.holt@incident.gov',      act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T08:10:00', chk_ts:'2026-02-28T08:13:00', sgn_ts:'2026-02-28T08:16:00'}, next: null },
+      'Procurement Unit Leader':      { current: null, next: null },
+      'Claims Unit Leader':           { current: {n:'Michelle Tran',   e:'m.tran@incident.gov',      act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T08:18:00', chk_ts:'2026-02-28T08:21:00', sgn_ts:'2026-02-28T08:24:00'}, next: null },
+      'Cost Unit Leader':             { current: null, next: null },
+      'Public Information Officer':   { current: {n:'Alicia Grant',    e:'a.grant@incident.gov',     act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T08:26:00', chk_ts:'2026-02-28T08:29:00', sgn_ts:'2026-02-28T08:32:00'}, next: null },
+      'Legal Officer':                { current: {n:'Raymond Beck',    e:'r.beck@incident.gov',      act:'Activated',   chk:'Checked-In',  sgn:'Signed-Out', act_ts:'2026-02-28T08:34:00', chk_ts:'2026-02-28T08:37:00', sgn_ts:'2026-02-28T14:28:00'}, next: null },
+      'Liaison Officer':              { current: null, next: null },
+      'Safety Officer':               { current: {n:'Karen Yates',     e:'k.yates@incident.gov',     act:'Activated',   chk:'Checked-In',  sgn:'Signed-In',  act_ts:'2026-02-28T08:40:00', chk_ts:'2026-02-28T08:43:00', sgn_ts:'2026-02-28T08:46:00'}, next: null },
+      'ICS Advisor':                  { current: null, next: null },
     };
 
     function statusClass(val) {
-      if (/^Active$|^Checked In$|^Signed In$/.test(val)) return 'active';
-      if (/^Inactive$|^Not Checked In$|^Not Signed In$/.test(val)) return 'inactive';
+      if (/^Activated$|^Checked-In$|^Signed-In$/.test(val)) return 'active';
+      if (/^Deactivated$|^Demobilized$|^Signed-Out$/.test(val)) return 'inactive';
       return 'pending';
     }
 
+    const ACT_OPTIONS = ['Pending', 'Activated', 'Deactivated'];
+    const CHK_OPTIONS = ['Checked-In', 'Demobilized'];
+    const SGN_OPTIONS = ['Signed-In', 'Signed-Out'];
+
+    function formatTs(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) +
+             ' · ' +
+             d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+    }
+
+    function statusSelect(field, current, email, ts, period) {
+      const options = field === 'act' ? ACT_OPTIONS : field === 'chk' ? CHK_OPTIONS : SGN_OPTIONS;
+      return `<select class="modal-status-select ${statusClass(current)}" data-email="${email}" data-field="${field}" data-period="${period}">
+        ${options.map(o => `<option value="${o}"${o === current ? ' selected' : ''}>${o}</option>`).join('')}
+      </select>
+      <span class="modal-status-ts" data-ts-email="${email}" data-ts-field="${field}" data-ts-period="${period}">${formatTs(ts)}</span>`;
+    }
+
+    function renderAssigneeList(list, period) {
+      if (list.length === 0) return '<div class="modal-placeholder">No assignees yet</div>';
+      return list.map(a => {
+        const initials = a.n.split(' ').map(w => w[0]).join('');
+        return `<div class="modal-assignee">
+          <div class="modal-assignee-avatar">${initials}</div>
+          <div class="modal-assignee-info">
+            <span class="modal-assignee-name">${a.n}</span>
+            <span class="modal-assignee-email">${a.e}</span>
+          </div>
+          <div class="modal-assignee-statuses">
+            <div class="modal-status">
+              <span class="modal-status-label">Activation</span>
+              ${statusSelect('act', a.act, a.e, a.act_ts, period)}
+            </div>
+            <div class="modal-status">
+              <span class="modal-status-label">Check-In</span>
+              ${statusSelect('chk', a.chk, a.e, a.chk_ts, period)}
+            </div>
+            <div class="modal-status">
+              <span class="modal-status-label">Sign-In</span>
+              ${statusSelect('sgn', a.sgn, a.e, a.sgn_ts, period)}
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
     function renderAssignees(positionName) {
-      const list = assigneeData[positionName] || [];
-      if (list.length === 0) {
-        modalAssignees.innerHTML = '<div class="modal-placeholder">No assignees yet</div>';
-      } else {
-        modalAssignees.innerHTML = list.map(a => {
-          const initials = a.n.split(' ').map(w => w[0]).join('');
-          return `<div class="modal-assignee">
-            <div class="modal-assignee-avatar">${initials}</div>
-            <div class="modal-assignee-info">
-              <span class="modal-assignee-name">${a.n}</span>
-              <span class="modal-assignee-email">${a.e}</span>
-            </div>
-            <div class="modal-assignee-statuses">
-              <div class="modal-status">
-                <span class="modal-status-label">Activation</span>
-                <span class="modal-status-badge ${statusClass(a.act)}">${a.act}</span>
-              </div>
-              <div class="modal-status">
-                <span class="modal-status-label">Check-In</span>
-                <span class="modal-status-badge ${statusClass(a.chk)}">${a.chk}</span>
-              </div>
-              <div class="modal-status">
-                <span class="modal-status-label">Sign-In</span>
-                <span class="modal-status-badge ${statusClass(a.sgn)}">${a.sgn}</span>
-              </div>
-            </div>
-          </div>`;
-        }).join('');
-      }
-      // Hide picker whenever assignees are (re)rendered
+      const data = assigneeData[positionName] || { current: [], next: [] };
+      modalAssignees.innerHTML = `
+        <div class="wa-col">
+          <div class="wa-col-header">
+            <span class="wa-period-tag wa-period-current">${CURRENT_OP_PERIOD}</span>
+            <span class="wa-col-title">Current Assignees</span>
+            <button class="assign-col-btn" data-period="current">+ Assign User</button>
+          </div>
+          ${renderAssigneeList(data.current || [], 'current')}
+        </div>
+        <div class="wa-col">
+          <div class="wa-col-header">
+            <span class="wa-period-tag wa-period-next">${NEXT_OP_PERIOD}</span>
+            <span class="wa-col-title">Scheduled Assignees</span>
+            <button class="assign-col-btn" data-period="next">+ Assign User</button>
+          </div>
+          ${renderAssigneeList(data.next || [], 'next')}
+        </div>`;
       hidePicker();
     }
 
-    const assignUserBtn       = document.getElementById('assign-user-btn');
-    const assignUserPicker    = document.getElementById('assign-user-picker');
-    const assignUserList      = document.getElementById('assign-user-list');
-    const assignSearchInput   = document.getElementById('assign-search-input');
-    const assignConfirmBtn    = document.getElementById('assign-confirm-btn');
-    const assignCancelBtn     = document.getElementById('assign-cancel-btn');
+    modalAssignees.addEventListener('change', e => {
+      const sel = e.target.closest('.modal-status-select');
+      if (!sel) return;
+      const { email, field, period } = sel.dataset;
+      const data = assigneeData[currentPositionName] || {};
+      const list = (data[period] || []);
+      const assignee = list.find(a => a.e === email);
+      if (assignee) {
+        assignee[field] = sel.value;
+        const tsKey = field + '_ts';
+        assignee[tsKey] = new Date().toISOString();
+        sel.className = `modal-status-select ${statusClass(sel.value)}`;
+        const tsSpan = modalAssignees.querySelector(
+          `[data-ts-email="${email}"][data-ts-field="${field}"][data-ts-period="${period}"]`
+        );
+        if (tsSpan) tsSpan.textContent = formatTs(assignee[tsKey]);
+      }
+    });
+
+    // ── Leader section ─────────────────────────────────
+    const modalLeader           = document.getElementById('modal-leader');
+    const leaderUserPicker      = document.getElementById('leader-user-picker');
+    const leaderUserList        = document.getElementById('leader-user-list');
+    const leaderSearchInput     = document.getElementById('leader-search-input');
+    const leaderConfirmBtn      = document.getElementById('leader-confirm-btn');
+    const leaderCancelBtn       = document.getElementById('leader-cancel-btn');
+    const leaderSelectionCount  = document.getElementById('leader-selection-count');
+    const leaderPeriodIndicator = document.getElementById('leader-period-indicator');
+    let currentLeaderPeriod     = 'current';
+
+    function updateLeaderSelectionCount() {
+      const n = leaderUserList.querySelectorAll('input[type="checkbox"]:checked').length;
+      leaderSelectionCount.textContent = n === 1 ? '1 selected' : `${n} selected`;
+    }
+
+    function hideLeaderPicker() {
+      leaderUserPicker.classList.remove('visible');
+      leaderUserList.innerHTML = '';
+      leaderSearchInput.value = '';
+      updateLeaderSelectionCount();
+    }
+
+    function getAvailableForLeader(positionName) {
+      const data = leaderData[positionName] || { current: null, next: null };
+      const taken = new Set([data.current?.e, data.next?.e].filter(Boolean));
+      return userRoster.filter(u => !taken.has(u.email));
+    }
+
+    function renderLeaderUserList(users) {
+      if (users.length === 0) {
+        leaderUserList.innerHTML = '<div class="assign-user-empty">No users found</div>';
+        return;
+      }
+      leaderUserList.innerHTML = users.map(u => {
+        const isUnassigned = u.incident === 'Unassigned';
+        const incidentClass = isUnassigned ? 'unassigned' : 'assigned';
+        const safeEmail = u.email.replace(/[@.]/g, '_');
+        return `
+        <div class="assign-user-item-wrap">
+          <div class="assign-user-row">
+            <button class="assign-user-expand" type="button" data-detail="ldr-detail-${safeEmail}" aria-label="Show contact info">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4.5 2L9.5 7L4.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <label class="assign-user-item">
+              <input type="checkbox" value="${u.email}" />
+              <div class="assign-user-item-info">
+                <span class="assign-user-item-name">${u.name}</span>
+                <span class="assign-user-item-aor">${u.aor}</span>
+                <span class="assign-user-item-incident ${incidentClass}">${u.incident}</span>
+              </div>
+            </label>
+          </div>
+          <div class="assign-user-detail" id="ldr-detail-${safeEmail}">
+            <div class="assign-user-contact-item">
+              <span class="assign-user-contact-label">Email</span>
+              <span class="assign-user-contact-value">${u.email}</span>
+            </div>
+            <div class="assign-user-contact-item">
+              <span class="assign-user-contact-label">Phone</span>
+              <span class="assign-user-contact-value">${u.phone}</span>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+      leaderUserList.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          // enforce single-select: uncheck all others when one is checked
+          if (cb.checked) {
+            leaderUserList.querySelectorAll('input[type="checkbox"]').forEach(other => {
+              if (other !== cb) other.checked = false;
+            });
+          }
+          updateLeaderSelectionCount();
+        });
+      });
+    }
+
+    function showLeaderPicker(positionName, period) {
+      currentLeaderPeriod = period;
+      leaderSearchInput.value = '';
+      updateLeaderSelectionCount();
+      renderLeaderUserList(getAvailableForLeader(positionName));
+      const label = period === 'next'
+        ? `Adding to: <strong>${NEXT_OP_PERIOD} Scheduled</strong>`
+        : `Adding to: <strong>${CURRENT_OP_PERIOD} Current</strong>`;
+      leaderPeriodIndicator.innerHTML = label;
+      leaderUserPicker.classList.add('visible');
+    }
+
+    leaderUserList.addEventListener('click', e => {
+      const btn = e.target.closest('.assign-user-expand');
+      if (!btn) return;
+      e.preventDefault();
+      const detail = document.getElementById(btn.dataset.detail);
+      if (!detail) return;
+      const isOpen = detail.classList.toggle('visible');
+      btn.classList.toggle('open', isOpen);
+    });
+
+    leaderSearchInput.addEventListener('input', () => {
+      const q = leaderSearchInput.value.toLowerCase();
+      const filtered = getAvailableForLeader(currentPositionName).filter(u =>
+        !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.aor.toLowerCase().includes(q)
+      );
+      renderLeaderUserList(filtered);
+    });
+
+    leaderCancelBtn.addEventListener('click', hideLeaderPicker);
+
+    leaderConfirmBtn.addEventListener('click', () => {
+      const checked = leaderUserList.querySelectorAll('input[type="checkbox"]:checked');
+      if (checked.length === 0) return;
+      const email = checked[0].value;
+      const user = userRoster.find(u => u.email === email);
+      if (!user) return;
+      if (!leaderData[currentPositionName]) leaderData[currentPositionName] = { current: null, next: null };
+      leaderData[currentPositionName][currentLeaderPeriod] = {
+        n:   user.name,
+        e:   user.email,
+        act: 'Pending',     act_ts: new Date().toISOString(),
+        chk: 'Demobilized', chk_ts: new Date().toISOString(),
+        sgn: 'Signed-Out',  sgn_ts: new Date().toISOString(),
+      };
+      renderLeader(currentPositionName);
+    });
+
+    function renderLeaderCol(leader, period) {
+      const periodLabel = period === 'current' ? CURRENT_OP_PERIOD : NEXT_OP_PERIOD;
+      const periodClass = period === 'current' ? 'wa-period-current' : 'wa-period-next';
+      const colTitle    = period === 'current' ? 'Current Leader' : 'Scheduled Leader';
+      const headerBtn   = leader
+        ? ''
+        : `<button class="assign-col-btn" data-leader-period="${period}">+ Assign Leader</button>`;
+      const content = leader
+        ? (() => {
+            const initials = leader.n.split(' ').map(w => w[0]).join('');
+            return `<div class="modal-assignee">
+              <div class="modal-assignee-avatar">${initials}</div>
+              <div class="modal-assignee-info">
+                <span class="modal-assignee-name">${leader.n}</span>
+                <span class="modal-assignee-email">${leader.e}</span>
+              </div>
+              <div class="modal-assignee-statuses">
+                <div class="modal-status">
+                  <span class="modal-status-label">Activation</span>
+                  ${statusSelect('act', leader.act, leader.e, leader.act_ts, period)}
+                </div>
+                <div class="modal-status">
+                  <span class="modal-status-label">Check-In</span>
+                  ${statusSelect('chk', leader.chk, leader.e, leader.chk_ts, period)}
+                </div>
+                <div class="modal-status">
+                  <span class="modal-status-label">Sign-In</span>
+                  ${statusSelect('sgn', leader.sgn, leader.e, leader.sgn_ts, period)}
+                </div>
+              </div>
+              <button class="leader-remove-btn" data-leader-period="${period}" title="Remove leader">✕</button>
+            </div>`;
+          })()
+        : '<div class="modal-placeholder">No leader assigned</div>';
+      return `<div class="wa-col">
+        <div class="wa-col-header">
+          <span class="wa-period-tag ${periodClass}">${periodLabel}</span>
+          <span class="wa-col-title">${colTitle}</span>
+          ${headerBtn}
+        </div>
+        ${content}
+      </div>`;
+    }
+
+    function renderLeader(positionName) {
+      const data = leaderData[positionName] || { current: null, next: null };
+      modalLeader.innerHTML =
+        renderLeaderCol(data.current, 'current') +
+        renderLeaderCol(data.next,    'next');
+      hideLeaderPicker();
+    }
+
+    modalLeader.addEventListener('click', e => {
+      // Assign leader button
+      const assignBtn = e.target.closest('[data-leader-period]');
+      if (assignBtn && assignBtn.classList.contains('assign-col-btn')) {
+        const period = assignBtn.dataset.leaderPeriod;
+        if (leaderUserPicker.classList.contains('visible') && currentLeaderPeriod === period) {
+          hideLeaderPicker();
+        } else {
+          showLeaderPicker(currentPositionName, period);
+        }
+        return;
+      }
+      // Remove leader button
+      const removeBtn = e.target.closest('.leader-remove-btn');
+      if (removeBtn) {
+        const period = removeBtn.dataset.leaderPeriod;
+        if (!leaderData[currentPositionName]) return;
+        leaderData[currentPositionName][period] = null;
+        renderLeader(currentPositionName);
+      }
+    });
+
+    modalLeader.addEventListener('change', e => {
+      const sel = e.target.closest('.modal-status-select');
+      if (!sel) return;
+      const { email, field, period } = sel.dataset;
+      const data = leaderData[currentPositionName] || {};
+      const leader = data[period];
+      if (leader && leader.e === email) {
+        leader[field] = sel.value;
+        const tsKey = field + '_ts';
+        leader[tsKey] = new Date().toISOString();
+        sel.className = `modal-status-select ${statusClass(sel.value)}`;
+        const tsSpan = modalLeader.querySelector(
+          `[data-ts-email="${email}"][data-ts-field="${field}"]`
+        );
+        if (tsSpan) tsSpan.textContent = formatTs(leader[tsKey]);
+      }
+    });
+
+    const assignUserPicker     = document.getElementById('assign-user-picker');
+    const assignUserList       = document.getElementById('assign-user-list');
+    const assignSearchInput    = document.getElementById('assign-search-input');
+    const assignConfirmBtn     = document.getElementById('assign-confirm-btn');
+    const assignCancelBtn      = document.getElementById('assign-cancel-btn');
     const assignSelectionCount = document.getElementById('assign-selection-count');
+    const assignPeriodIndicator = document.getElementById('assign-period-indicator');
+    let currentAssigneePeriod  = 'current';
 
     function updateSelectionCount() {
       const n = assignUserList.querySelectorAll('input[type="checkbox"]:checked').length;
@@ -1693,14 +2437,26 @@
     }
 
     function getAvailable(positionName) {
-      const assigned = new Set((assigneeData[positionName] || []).map(a => a.e));
+      const data = assigneeData[positionName] || { current: [], next: [] };
+      const assigned = new Set([
+        ...(data.current || []).map(a => a.e),
+        ...(data.next    || []).map(a => a.e),
+      ]);
       return userRoster.filter(u => !assigned.has(u.email));
     }
 
-    function showPicker(positionName) {
+    function showPicker(positionName, period) {
+      currentAssigneePeriod = period;
       assignSearchInput.value = '';
       updateSelectionCount();
       renderUserList(getAvailable(positionName));
+      const label = period === 'next'
+        ? `Adding to: <strong>${NEXT_OP_PERIOD} Scheduled</strong>`
+        : `Adding to: <strong>${CURRENT_OP_PERIOD} Current</strong>`;
+      assignPeriodIndicator.innerHTML = label;
+      assignConfirmBtn.textContent = period === 'next'
+        ? 'Scheduled Activation for Op Period 4'
+        : 'Send Activation Request';
       assignUserPicker.classList.add('visible');
     }
 
@@ -1725,11 +2481,14 @@
       renderUserList(filtered);
     });
 
-    assignUserBtn.addEventListener('click', () => {
-      if (assignUserPicker.classList.contains('visible')) {
+    modalAssignees.addEventListener('click', e => {
+      const btn = e.target.closest('.assign-col-btn');
+      if (!btn) return;
+      const period = btn.dataset.period;
+      if (assignUserPicker.classList.contains('visible') && currentAssigneePeriod === period) {
         hidePicker();
       } else {
-        showPicker(currentPositionName);
+        showPicker(currentPositionName, period);
       }
     });
 
@@ -1740,63 +2499,593 @@
         assignUserList.querySelectorAll('input[type="checkbox"]:checked')
       ).map(cb => cb.value);
       if (checked.length === 0) return;
-      if (!assigneeData[currentPositionName]) assigneeData[currentPositionName] = [];
+      if (!assigneeData[currentPositionName]) assigneeData[currentPositionName] = { current: [], next: [] };
+      const targetList = assigneeData[currentPositionName][currentAssigneePeriod] ||
+        (assigneeData[currentPositionName][currentAssigneePeriod] = []);
       checked.forEach(email => {
         const user = userRoster.find(u => u.email === email);
         if (!user) return;
-        assigneeData[currentPositionName].push({
+        targetList.push({
           n:   user.name,
           e:   user.email,
-          act: 'Pending',
-          chk: 'Not Checked In',
-          sgn: 'Not Signed In',
+          act: 'Pending',     act_ts: new Date().toISOString(),
+          chk: 'Demobilized', chk_ts: new Date().toISOString(),
+          sgn: 'Signed-Out',  sgn_ts: new Date().toISOString(),
         });
       });
       renderAssignees(currentPositionName);
     });
 
+    const workAssignmentsData = {
+      'Incident Commander': {
+        current: [
+          'Ensure overall management of the incident',
+          'Approve and brief the current Incident Action Plan (IAP)',
+          'Coordinate with agency administrators on incident priorities',
+          'Authorize release of information to the public and news media',
+          'Ensure incident safety and welfare of all personnel',
+        ],
+        next: [
+          'Establish objectives and strategy for the next operational period',
+          'Chair the planning meeting for OP 4 IAP development',
+          'Review resource requests and approve ordering for OP 4',
+          'Coordinate escalation decisions with Area Command',
+        ],
+      },
+      'Member of IMT': {
+        current: [
+          'Support Incident Management Team operations as directed',
+          'Provide subject matter expertise in assigned functional area',
+          'Attend operational period briefings',
+        ],
+        next: [
+          'Prepare technical input for the OP 4 IAP',
+          'Coordinate with section chiefs on next period requirements',
+        ],
+      },
+      'District Command': {
+        current: [
+          'Oversee management of active incidents within the district',
+          'Allocate district-level resources to highest-priority incidents',
+          'Maintain situational awareness across all district incidents',
+        ],
+        next: [
+          'Develop resource projection for next operational period',
+          'Coordinate with Area Command on priority shifts for OP 4',
+          'Review district-wide demobilization candidates',
+        ],
+      },
+      'Area Command': {
+        current: [
+          'Oversee multiple incidents within the area command',
+          'Enforce current incident priorities and resource allocation',
+          'Ensure incident management teams are adhering to protocols',
+        ],
+        next: [
+          'Set area-wide objectives and priorities for OP 4',
+          'Allocate critical resources across incidents for next period',
+          'Review escalation and de-escalation decisions',
+        ],
+      },
+      'Operations Section': {
+        current: [
+          'Direct all tactical resources per the current IAP',
+          'Supervise Branch Directors and Division/Group Supervisors',
+          'Monitor tactical progress and adjust resource deployment',
+          'Coordinate with Logistics on resource status and needs',
+        ],
+        next: [
+          'Develop the operations portion of the OP 4 IAP',
+          'Identify and request additional tactical resources for OP 4',
+          'Brief incoming operations personnel for next period',
+          'Coordinate shift transition with relief Operations Chief',
+        ],
+      },
+      'Planning Section': {
+        current: [
+          'Maintain current incident situation display and status boards',
+          'Collect and evaluate situation intelligence from all sections',
+          'Prepare and distribute the Incident Status Summary (ICS 209)',
+          'Document incident activities and maintain the incident log',
+        ],
+        next: [
+          'Facilitate the planning meeting for OP 4',
+          'Compile the OP 4 Incident Action Plan package',
+          'Update resource and situation displays for next period',
+          'Evaluate alternative strategies for OP 4 objectives',
+        ],
+      },
+      'Logistics Section': {
+        current: [
+          'Fulfill outstanding resource orders for current operations',
+          'Manage base camp, communications, and transportation',
+          'Coordinate medical and food services for incident personnel',
+          'Track and report supply inventory status',
+        ],
+        next: [
+          'Project resource and supply needs for OP 4',
+          'Pre-position critical resources for next period operations',
+          'Coordinate facility and transportation requirements for OP 4',
+          'Brief incoming Logistics personnel for shift transition',
+        ],
+      },
+      'Finance/Admin Section': {
+        current: [
+          'Process time reports and personnel records for current period',
+          'Monitor and document incident costs in real time',
+          'Manage active procurement and vendor contracts',
+          'Track and process active injury and property claims',
+        ],
+        next: [
+          'Develop cost projections and budget estimates for OP 4',
+          'Prepare procurement actions anticipated for next period',
+          'Reconcile time records at end of current operational period',
+          'Coordinate financial close-out tasks with section units',
+        ],
+      },
+      'Command Staff': {
+        current: [
+          'Provide direct support to the Incident Commander',
+          'Manage active public information, safety, and liaison functions',
+        ],
+        next: [
+          'Coordinate command staff activities for OP 4 planning cycle',
+          'Advise IC on staffing and coverage for next period',
+        ],
+      },
+      'Staging Area Alpha Manager': {
+        current: [
+          'Manage check-in and check-out of all resources at Staging Area Alpha',
+          'Maintain real-time inventory of staged personnel and equipment',
+          'Notify Operations Section of available resources on request',
+        ],
+        next: [
+          'Coordinate anticipated incoming resources for OP 4',
+          'Update staging area layout for expected resource types',
+          'Communicate projected resource availability to Operations',
+        ],
+      },
+      'Branch Alpha': {
+        current: [
+          'Direct tactical operations of all assigned divisions and groups',
+          'Monitor and report branch progress to Operations Section Chief',
+          'Coordinate resources between divisions and groups as needed',
+        ],
+        next: [
+          'Develop branch assignment list for OP 4',
+          'Brief incoming division and group supervisors for next period',
+          'Identify resource needs and submit requests for OP 4',
+        ],
+      },
+      'Division Alpha': {
+        current: [
+          'Implement tactical assignments within Division Alpha per current IAP',
+          'Supervise Strike Teams and Task Forces within the division',
+          'Monitor personnel safety and accountability',
+        ],
+        next: [
+          'Develop division assignment plan for OP 4',
+          'Conduct shift briefing for incoming division personnel',
+          'Report resource needs and tactical progress for planning meeting',
+        ],
+      },
+      'Strike Team Alpha': {
+        current: [
+          'Execute assigned tactical tasks per the current IAP',
+          'Maintain accountability of all strike team members',
+          'Report operational status to Division Supervisor',
+        ],
+        next: [
+          'Stand by for OP 4 assignment and briefing',
+          'Complete equipment inspection and maintenance before next shift',
+          'Coordinate personnel rest and rotation plan',
+        ],
+      },
+      'Task Force Alpha': {
+        current: [
+          'Execute assigned multi-resource tactical tasks per the IAP',
+          'Coordinate resources and personnel within the task force',
+          'Report operational status to Division Supervisor',
+        ],
+        next: [
+          'Receive OP 4 assignment and prepare task force briefing',
+          'Conduct equipment readiness checks for next operational period',
+          'Coordinate personnel rotation and relief for OP 4',
+        ],
+      },
+      'Group Alpha': {
+        current: [
+          'Manage functional tactical assignment across assigned areas',
+          'Supervise all resources assigned to the group',
+          'Report group status to Branch Director or Operations',
+        ],
+        next: [
+          'Develop group assignment plan for OP 4',
+          'Identify resource and personnel needs for next period',
+          'Brief incoming group supervisors at period transition',
+        ],
+      },
+      'Strike Team Bravo': {
+        current: [
+          'Execute assigned tactical tasks per the current IAP',
+          'Maintain accountability of all strike team members',
+          'Report status and resource needs to Group Supervisor',
+        ],
+        next: [
+          'Stand by for OP 4 assignment and briefing',
+          'Complete equipment inspection and maintenance before next shift',
+          'Coordinate personnel rest and rotation plan',
+        ],
+      },
+      'Strike Force Bravo': {
+        current: [
+          'Execute assigned multi-resource tactical tasks',
+          'Coordinate resources and personnel within the strike force',
+          'Report operational status to Group Supervisor',
+        ],
+        next: [
+          'Receive OP 4 assignment and prepare strike force briefing',
+          'Conduct equipment readiness checks for next period',
+          'Coordinate personnel rotation and relief schedule',
+        ],
+      },
+      'Air Operations Branch Alpha': {
+        current: [
+          'Coordinate all air resources supporting ground operations',
+          'Manage air traffic patterns in the incident area',
+          'Maintain communications with Air Tactical Group Supervisor',
+          'Ensure safety compliance for all active air operations',
+        ],
+        next: [
+          'Develop air operations annex for OP 4 IAP',
+          'Coordinate aircraft assignments and flight schedules for OP 4',
+          'Review weather forecasts and air operational risk for next period',
+        ],
+      },
+      'Resource Unit Leader': {
+        current: [
+          'Maintain and display real-time status of all assigned resources',
+          'Process check-in and check-out documentation',
+          'Prepare and update the Assignment List (ICS 204)',
+        ],
+        next: [
+          'Prepare the Organizational Assignment List (ICS 203) for OP 4',
+          'Project resource availability and gaps for the OP 4 IAP',
+          'Coordinate resource demobilization schedule with Planning Section',
+        ],
+      },
+      'Situation Unit Leader': {
+        current: [
+          'Collect and process incident situation intelligence',
+          'Maintain and update incident maps and status displays',
+          'Prepare and distribute the Incident Status Summary (ICS 209)',
+        ],
+        next: [
+          'Prepare situation briefing materials for the OP 4 planning meeting',
+          'Develop updated maps and displays for the OP 4 IAP package',
+          'Coordinate intelligence collection priorities with Operations',
+        ],
+      },
+      'Documentation Unit Leader': {
+        current: [
+          'Maintain accurate and up-to-date incident files',
+          'Provide duplication and document distribution services',
+          'Ensure security and confidentiality of sensitive documents',
+        ],
+        next: [
+          'Archive all current operational period documents',
+          'Prepare documentation filing structure for OP 4',
+          'Coordinate with all sections on document submission for period close',
+        ],
+      },
+      'Demobilization Unit Leader': {
+        current: [
+          'Coordinate active demobilization of released resources',
+          'Process demobilization paperwork and travel confirmations',
+          'Maintain the demobilization log and status board',
+        ],
+        next: [
+          'Update the Demobilization Plan (ICS 221) for OP 4 releases',
+          'Identify additional demobilization candidates for next period',
+          'Coordinate release timing with Operations and Logistics',
+        ],
+      },
+      'Environmental Unit Leader': {
+        current: [
+          'Monitor active incident operations for environmental impacts',
+          'Provide real-time environmental compliance guidance',
+          'Coordinate with regulatory agencies on active issues',
+        ],
+        next: [
+          'Assess environmental conditions and update mitigation measures for OP 4',
+          'Prepare environmental status briefing for planning meeting',
+          'Identify sensitive areas affecting OP 4 tactical operations',
+        ],
+      },
+      'Technical Specialist': {
+        current: [
+          'Provide subject matter expertise to Operations and Planning',
+          'Prepare technical briefings and reports for current period',
+        ],
+        next: [
+          'Develop technical input and recommendations for OP 4 IAP',
+          'Advise Planning Section on technical constraints for next period',
+        ],
+      },
+      'Service Branch': {
+        current: [
+          'Oversee active communications, medical, and food unit operations',
+          'Resolve service delivery issues for current period personnel',
+        ],
+        next: [
+          'Project service requirements and capacity for OP 4',
+          'Coordinate shift transitions for Service Branch unit leaders',
+        ],
+      },
+      'Support Branch': {
+        current: [
+          'Oversee supply, facilities, and ground support operations',
+          'Resolve active support issues for incident operations',
+        ],
+        next: [
+          'Project support resource requirements for OP 4',
+          'Coordinate facility and vehicle readiness for next period',
+        ],
+      },
+      'Communications Unit Leader': {
+        current: [
+          'Manage active radio nets and communications infrastructure',
+          'Troubleshoot and resolve communications equipment issues',
+          'Ensure interoperability between all responding agencies',
+        ],
+        next: [
+          'Update the Incident Communications Plan (ICS 205) for OP 4',
+          'Pre-position communications equipment for OP 4 operations',
+          'Brief incoming communications personnel at period transition',
+        ],
+      },
+      'Medical Unit Leader': {
+        current: [
+          'Provide emergency medical services to incident personnel',
+          'Coordinate with local EMS agencies on active medical events',
+          'Manage medical supply inventory and replenishment',
+        ],
+        next: [
+          'Update the Medical Plan (ICS 206) for OP 4',
+          'Project medical staffing and supply needs for next period',
+          'Coordinate medical monitoring schedule for OP 4 personnel',
+        ],
+      },
+      'Food Unit Leader': {
+        current: [
+          'Provide food and water service for all incident personnel',
+          'Manage food preparation, catering logistics, and distribution',
+          'Ensure safe food handling and sanitation compliance',
+        ],
+        next: [
+          'Project food service requirements for OP 4 personnel count',
+          'Coordinate catering schedule and menu planning for next period',
+          'Order food and water supplies in advance of OP 4',
+        ],
+      },
+      'Supply Unit Leader': {
+        current: [
+          'Fill active resource orders and distribute supplies',
+          'Manage tool and equipment inventory and accountability',
+          'Process all incoming resource order requests',
+        ],
+        next: [
+          'Pre-order critical supplies and equipment for OP 4',
+          'Coordinate with Procurement on anticipated vendor needs',
+          'Prepare supply status report for OP 4 logistics briefing',
+        ],
+      },
+      'Ground Support Unit Leader': {
+        current: [
+          'Manage ground transportation for active incident operations',
+          'Fuel and maintain ground vehicles and heavy equipment',
+          'Implement and enforce the incident Traffic Plan',
+        ],
+        next: [
+          'Project transportation requirements for OP 4',
+          'Schedule vehicle and equipment maintenance for period transition',
+          'Update Traffic Plan for any OP 4 operational area changes',
+        ],
+      },
+      'Facilities Unit Leader': {
+        current: [
+          'Maintain incident base, camps, and support facilities',
+          'Provide security and sanitation services at incident facilities',
+          'Manage maintenance and repair requests',
+        ],
+        next: [
+          'Assess facility capacity and expansion needs for OP 4',
+          'Coordinate facility demobilization for released resources',
+          'Schedule facility maintenance during period transition',
+        ],
+      },
+      'Vessel Support Unit Leader': {
+        current: [
+          'Manage all vessel resources assigned to the incident',
+          'Oversee vessel fueling, maintenance, and crew welfare',
+          'Ensure vessel safety inspections are current',
+        ],
+        next: [
+          'Project vessel resource needs and assignments for OP 4',
+          'Coordinate vessel scheduling and crew rotations for next period',
+          'Review vessel safety compliance for OP 4 operations',
+        ],
+      },
+      'Time Unit Leader': {
+        current: [
+          'Ensure accurate recording of personnel and equipment time',
+          'Collect and process time reports from all sections',
+          'Maintain contractor time records and documentation',
+        ],
+        next: [
+          'Reconcile all time records at close of current operational period',
+          'Prepare timekeeping documentation for OP 4 workforce',
+          'Coordinate overtime and double-time tracking for period transition',
+        ],
+      },
+      'Procurement Unit Leader': {
+        current: [
+          'Manage active contracts and emergency purchase orders',
+          'Process vendor invoices and maintain procurement documentation',
+          'Coordinate with Supply Unit on equipment rental fulfillment',
+        ],
+        next: [
+          'Initiate procurement actions for anticipated OP 4 needs',
+          'Review and renew contracts expiring during period transition',
+          'Coordinate with Finance Chief on OP 4 purchasing authority',
+        ],
+      },
+      'Claims Unit Leader': {
+        current: [
+          'Investigate and document active injury and property claims',
+          'Coordinate with agency risk management on open claims',
+          'Maintain claims log and supporting documentation',
+        ],
+        next: [
+          'Prepare claims status report for period close',
+          'Identify potential claim exposures in OP 4 operational areas',
+          'Coordinate with Legal Officer on any escalated claims',
+        ],
+      },
+      'Cost Unit Leader': {
+        current: [
+          'Track and document all incident costs in real time',
+          'Provide cost analysis updates to Finance/Admin Section Chief',
+          'Maintain cost accounting records and daily cost summaries',
+        ],
+        next: [
+          'Develop cost estimates and projections for OP 4',
+          'Prepare period cost summary for end of current operational period',
+          'Coordinate with Procurement on OP 4 budget requirements',
+        ],
+      },
+      'Public Information Officer': {
+        current: [
+          'Manage media inquiries and public information releases',
+          'Monitor news coverage and correct inaccuracies',
+          'Operate and staff the Joint Information Center (JIC)',
+          'Coordinate social media updates and public notifications',
+        ],
+        next: [
+          'Develop proactive media strategy and messaging for OP 4',
+          'Prepare press releases covering OP 4 incident status',
+          'Schedule media briefing or press conference for next period',
+        ],
+      },
+      'Legal Officer': {
+        current: [
+          'Provide legal counsel to the Incident Commander',
+          'Review active incident orders and agreements',
+          'Advise on liability exposure from current operations',
+        ],
+        next: [
+          'Review OP 4 IAP for legal compliance issues',
+          'Advise on contracting and procurement actions for next period',
+          'Coordinate with agency legal counsel on any pending matters',
+        ],
+      },
+      'Liaison Officer': {
+        current: [
+          'Maintain contact with all agency representatives at the incident',
+          'Facilitate inter-agency coordination and information sharing',
+          'Resolve inter-agency coordination issues in real time',
+        ],
+        next: [
+          'Notify cooperating agencies of OP 4 objectives and assignments',
+          'Coordinate agency representative participation in OP 4 briefing',
+          'Identify additional cooperating agencies needed for next period',
+        ],
+      },
+      'Safety Officer': {
+        current: [
+          'Monitor operations for hazardous conditions and unsafe acts',
+          'Enforce the site safety plan and incident safety protocols',
+          'Investigate and document accidents and near-miss events',
+          'Conduct safety briefings for all incoming personnel',
+        ],
+        next: [
+          'Update the site safety plan for OP 4 operational areas',
+          'Review OP 4 IAP for safety implications before approval',
+          'Identify and communicate emerging safety hazards for next period',
+        ],
+      },
+      'ICS Advisor': {
+        current: [
+          'Advise the Incident Commander on ICS structure and protocols',
+          'Support accurate ICS documentation and record-keeping',
+          'Mentor ICS personnel on correct position responsibilities',
+        ],
+        next: [
+          'Review OP 4 organizational structure for ICS compliance',
+          'Advise on any span-of-control or position adjustments for next period',
+          'Coordinate ICS training needs identified during current period',
+        ],
+      },
+    };
+
+    function renderWorkAssignments(positionName) {
+      const el = document.getElementById('modal-work-assignments');
+      const data = workAssignmentsData[positionName] || { current: [], next: [] };
+      const current = data.current || [];
+      const next    = data.next    || [];
+
+      function listHTML(items, emptyMsg) {
+        if (items.length === 0) return `<div class="modal-placeholder">${emptyMsg}</div>`;
+        return '<div class="work-assignment-list">' +
+          items.map(a => `<div class="work-assignment-item"><span class="work-assignment-bullet">•</span>${a}</div>`).join('') +
+          '</div>';
+      }
+
+      el.innerHTML = `
+        <div class="wa-col">
+          <div class="wa-col-header">
+            <span class="wa-period-tag wa-period-current">${CURRENT_OP_PERIOD}</span>
+            <span class="wa-col-title">Ongoing Work Assignments</span>
+          </div>
+          ${listHTML(current, 'No ongoing assignments.')}
+        </div>
+        <div class="wa-col">
+          <div class="wa-col-header">
+            <span class="wa-period-tag wa-period-next">${NEXT_OP_PERIOD}</span>
+            <span class="wa-col-title">Scheduled Work Assignments</span>
+          </div>
+          ${listHTML(next, 'No scheduled assignments.')}
+        </div>`;
+    }
+
     const PERMISSION_GROUPS = [
       { label: null, items: [
-        'Self-Activation',
-        'Self Check-In',
+        { name: 'Manage My Activation Status', tooltip: 'Allows this position to toggle its own Activation Status between Activated and Deactivated.' },
+        { name: 'Manage My Check-In Status',  tooltip: 'Allows this position to toggle its own Check-In Status between Checked-In and Demobilized.' },
       ]},
-      { label: 'SITREP', items: [
-        'Draft SITREP',
-        'Approve/Reject SITREP',
+      { label: 'Reports', items: [
+        { name: 'Draft Report',             tooltip: 'Allows this position to create and edit draft Situation Reports for review before submission. Approval workflow: Creator → Situation Unit Leader → Incident Commander.' },
       ]},
       { label: 'Map Layers', items: [
-        'Draft Map Layer',
-        'Approve/Reject Map Layer',
+        { name: 'Draft Map Layer',          tooltip: 'Allows this position to create and edit draft map layers for the incident common operating picture. Approval workflow: Creator → Situation Unit Leader → Incident Commander.' },
       ]},
       { label: 'Notifications', items: [
-        'Draft Notification',
-        'Approve/Reject Notification',
+        { name: 'Draft Notification',       tooltip: 'Allows this position to compose and submit draft notifications for distribution to incident personnel. Approval workflow: Creator → Incident Commander.' },
       ]},
       { label: 'Incident Cards', items: [
-        'Edit Incident Card 202',
-        'Edit Incident Card 203',
-        'Edit Incident Card 204',
-        'Edit Incident Card 204A',
-        'Edit Incident Card 205',
-        'Edit Incident Card 206',
-        'Edit Incident Card 208',
-        'Edit Incident Card 209',
-        'Edit Incident Card 211',
-        'Edit Incident Card 214',
-        'Edit Incident Card Unified 215 + 234',
-        'Edit Incident Card 215A',
-        'Edit Incident Card 221',
-        'Edit Incident Card 238',
+        { name: 'Edit Incident Cards',      tooltip: 'Allows this position to edit ICS incident cards (ICS 202–238) within the incident management system.' },
+        { name: 'Export ICS Forms',         tooltip: 'Allows this position to export completed ICS forms as PDFs or other formats for printing and distribution.' },
       ]},
       { label: 'Incident Management', items: [
-        'Edit Incident Roster',
-        'Generate IAP',
-        'Advance Phase',
-        'Advance Operational Period',
-        'Edit Incident Settings',
+        { name: 'Edit Incident Roster',     tooltip: 'Allows this position to add, remove, and modify positions and assignments on the incident roster.' },
+        { name: 'Generate IAP',             tooltip: 'Allows this position to compile and generate the Incident Action Plan.' },
+        { name: 'Advance Phase',            tooltip: 'Allows this position to advance the incident to the next Planning P phase.' },
+        { name: 'Advance Operational Period', tooltip: 'Allows this position to close the current operational period and open the next one.' },
+        { name: 'Edit Incident Settings',   tooltip: 'Allows this position to modify core incident configuration including name, category, and location.' },
+        { name: 'Escalate Incident',        tooltip: 'Allows this position to escalate the incident from Initial Response Workflow (ICS 201) to Escalated Response Workflow (Planning P).' },
       ]},
       { label: 'AI & Tools', items: [
-        'Access PRATUS AI',
+        { name: 'Access PRATUS AI',         tooltip: 'Allows this position to access and interact with the PRATUS AI assistant for incident analysis and recommendations.' },
       ]},
     ];
 
@@ -1805,8 +3094,8 @@
     function getPositionPerms(positionName) {
       if (!permissionsData[positionName]) {
         permissionsData[positionName] = {};
-        PERMISSION_GROUPS.forEach(g => g.items.forEach(p => {
-          permissionsData[positionName][p] = false;
+        PERMISSION_GROUPS.forEach(g => g.items.forEach(item => {
+          permissionsData[positionName][item.name] = false;
         }));
       }
       return permissionsData[positionName];
@@ -1819,9 +3108,12 @@
         <div class="perm-group">
           ${group.label ? `<div class="perm-group-label">${group.label}</div>` : ''}
           <div class="perm-grid">
-            ${group.items.map(p => `
+            ${group.items.map(({ name: p, tooltip }) => `
               <div class="perm-toggle-item">
-                <span class="perm-name">${p}</span>
+                <div class="perm-name-wrap">
+                  <span class="perm-info-icon" data-tooltip="${tooltip.replace(/"/g, '&quot;')}">i</span>
+                  <span class="perm-name">${p}</span>
+                </div>
                 <label class="perm-toggle">
                   <input type="checkbox" data-perm="${p}" ${perms[p] ? 'checked' : ''} />
                   <span class="perm-track"></span>
@@ -1838,14 +3130,53 @@
       });
     }
 
+    let currentCard = null;
+
     function openDetailModal(card) {
+      currentCard = card;
       const name = card.querySelector('.card-name');
       currentPositionName = name ? name.textContent : 'Position';
       modalTitle.textContent = currentPositionName;
+      renderLeader(currentPositionName);
       renderAssignees(currentPositionName);
+      renderWorkAssignments(currentPositionName);
       renderPermissions(currentPositionName);
       modalOverlay.classList.add('active');
     }
+
+    document.getElementById('modal-delete-btn').addEventListener('click', () => {
+      if (!currentCard) return;
+      if (!window.confirm(`Delete "${currentPositionName}" from the roster?`)) return;
+
+      modalOverlay.classList.remove('active');
+
+      // Remove from spine registry
+      for (let i = spineRegistry.length - 1; i >= 0; i--) {
+        if (spineRegistry[i].parent === currentCard) spineRegistry.splice(i, 1);
+      }
+      spineRegistry.forEach(entry => {
+        const idx = entry.children.indexOf(currentCard);
+        if (idx !== -1) entry.children.splice(idx, 1);
+      });
+
+      // Remove the card's DOM container
+      const spineNode = currentCard.closest('.spine-node');
+      if (spineNode) {
+        spineNode.remove();
+      } else {
+        const wrap = currentCard.closest('.child-card-wrap');
+        (wrap || currentCard).remove();
+      }
+
+      // Clean up data stores
+      delete assigneeData[currentPositionName];
+      delete permissionsData[currentPositionName];
+      delete workAssignmentsData[currentPositionName];
+
+      currentCard = null;
+      currentPositionName = '';
+      requestAnimationFrame(() => update());
+    });
 
     document.querySelectorAll('.card').forEach(card => {
       card.style.cursor = 'pointer';
@@ -1896,12 +3227,96 @@
       if (!addPosIsWt.checked) addPosLeader.value = '';
     });
 
+    const newPosPermsBody    = document.getElementById('new-pos-perms-body');
+    const newPosPermsToggle  = document.getElementById('new-pos-perms-toggle');
+    const newPosPermsChevron = newPosPermsToggle.querySelector('.new-pos-perms-chevron');
+
+    function renderNewPosPerms() {
+      newPosPermsBody.innerHTML = PERMISSION_GROUPS.map(group => `
+        <div class="perm-group">
+          ${group.label ? `<div class="perm-group-label">${group.label}</div>` : ''}
+          <div class="perm-grid">
+            ${group.items.map(({ name: p, tooltip }) => `
+              <div class="perm-toggle-item">
+                <div class="perm-name-wrap">
+                  <span class="perm-info-icon" data-tooltip="${tooltip.replace(/"/g, '&quot;')}">i</span>
+                  <span class="perm-name">${p}</span>
+                </div>
+                <label class="perm-toggle">
+                  <input type="checkbox" data-new-perm="${p}" />
+                  <span class="perm-track"></span>
+                  <span class="perm-thumb"></span>
+                </label>
+              </div>`).join('')}
+          </div>
+        </div>`).join('');
+    }
+
+    newPosPermsToggle.addEventListener('click', () => {
+      const isOpen = newPosPermsBody.style.display === 'none';
+      newPosPermsBody.style.display = isOpen ? '' : 'none';
+      newPosPermsChevron.classList.toggle('open', isOpen);
+    });
+
+    const newPosWaCurrentInput = document.getElementById('new-pos-wa-current-input');
+    const newPosWaCurrentAdd   = document.getElementById('new-pos-wa-current-add');
+    const newPosWaCurrentList  = document.getElementById('new-pos-wa-current-list');
+    const newPosWaNextInput    = document.getElementById('new-pos-wa-next-input');
+    const newPosWaNextAdd      = document.getElementById('new-pos-wa-next-add');
+    const newPosWaNextList     = document.getElementById('new-pos-wa-next-list');
+    let newPosWaCurrent = [];
+    let newPosWaNext    = [];
+
+    function renderNewPosWaList(container, items, emptyMsg) {
+      container.innerHTML = items.length === 0
+        ? `<div class="modal-placeholder">${emptyMsg}</div>`
+        : '<div class="work-assignment-list">' +
+            items.map(a => `<div class="work-assignment-item"><span class="work-assignment-bullet">•</span>${a}</div>`).join('') +
+          '</div>';
+    }
+
+    newPosWaCurrentAdd.addEventListener('click', () => {
+      const val = newPosWaCurrentInput.value.trim();
+      if (!val) return;
+      newPosWaCurrent.push(val);
+      newPosWaCurrentInput.value = '';
+      renderNewPosWaList(newPosWaCurrentList, newPosWaCurrent, 'No ongoing assignments added yet.');
+    });
+
+    newPosWaCurrentInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); newPosWaCurrentAdd.click(); }
+    });
+
+    newPosWaNextAdd.addEventListener('click', () => {
+      const val = newPosWaNextInput.value.trim();
+      if (!val) return;
+      newPosWaNext.push(val);
+      newPosWaNextInput.value = '';
+      renderNewPosWaList(newPosWaNextList, newPosWaNext, 'No scheduled assignments added yet.');
+    });
+
+    newPosWaNextInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); newPosWaNextAdd.click(); }
+    });
+
     document.getElementById('add-position-btn').addEventListener('click', () => {
       populateParentDropdown();
       addPosName.value = '';
       addPosIsWt.checked = false;
       wtLeaderSection.style.display = 'none';
       addPosLeader.value = '';
+      newPosWaCurrent = [];
+      newPosWaNext    = [];
+      newPosWaCurrentInput.value = '';
+      newPosWaNextInput.value    = '';
+      renderNewPosWaList(newPosWaCurrentList, newPosWaCurrent, 'No ongoing assignments added yet.');
+      renderNewPosWaList(newPosWaNextList,    newPosWaNext,    'No scheduled assignments added yet.');
+      // Stamp op period labels
+      document.getElementById('new-pos-wa-current-tag').textContent = CURRENT_OP_PERIOD;
+      document.getElementById('new-pos-wa-next-tag').textContent    = NEXT_OP_PERIOD;
+      newPosPermsBody.style.display = 'none';
+      newPosPermsChevron.classList.remove('open');
+      renderNewPosPerms();
       addPosOverlay.classList.add('active');
     });
 
@@ -2001,6 +3416,24 @@
         existing.children.push(newCard);
       } else {
         spineRegistry.push({ parent: parentCard, children: [newCard] });
+      }
+
+      // Capture permissions defined during creation
+      const newPerms = {};
+      PERMISSION_GROUPS.forEach(g => g.items.forEach(item => {
+        newPerms[item.name] = false;
+      }));
+      newPosPermsBody.querySelectorAll('input[data-new-perm]').forEach(cb => {
+        newPerms[cb.dataset.newPerm] = cb.checked;
+      });
+      permissionsData[name] = newPerms;
+
+      // Capture work assignments defined during creation
+      if (newPosWaCurrent.length > 0 || newPosWaNext.length > 0) {
+        workAssignmentsData[name] = {
+          current: [...newPosWaCurrent],
+          next:    [...newPosWaNext],
+        };
       }
 
       attachCardClickHandler(newCard);
